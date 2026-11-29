@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title id="appTitle">QuickNote — Ghi chú thông minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #090d16;
+      --bg-elevated: #111827;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --bg-hover: rgba(99, 102, 241, 0.12);
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --shadow: 0 10px 38px rgba(0, 0, 0, 0.5);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --sidebar-w: 270px;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-hover: rgba(99, 102, 241, 0.08);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #6366f1;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --shadow: 0 10px 38px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+      height: 100dvh;
+    }
+    .sidebar {
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      background: var(--bg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 10px 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+      display: grid; place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+    }
+    .brand-text h1 {
+      font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+    }
+    .brand-text span {
+      font-size: 11.5px; color: var(--text-muted); font-weight: 500;
+    }
+
+    .nav-section { margin-bottom: 22px; }
+    .nav-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted);
+      padding: 0 10px 8px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      color: var(--text-secondary); font-size: 14px; font-weight: 500;
+      cursor: pointer; border: none; background: transparent;
+      width: 100%; text-align: left; transition: all 0.18s ease;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text); }
+    .nav-item.active {
+      background: var(--primary-soft); color: var(--primary); font-weight: 600;
+    }
+    .nav-item .icon { width: 18px; text-align: center; font-size: 16px; }
+    .nav-item .badge {
+      margin-left: auto; font-size: 11px; font-weight: 600;
+      background: var(--border); color: var(--text-secondary);
+      padding: 2px 8px; border-radius: 20px;
+    }
+    .nav-item.active .badge { background: var(--primary-soft); color: var(--primary); }
+
+    .cat-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    .topbar {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 24px; border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+    .search-wrap {
+      flex: 1; max-width: 440px; position: relative;
+    }
+    .search-wrap input {
+      width: 100%; padding: 10px 16px 10px 42px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text);
+      font-size: 14px; outline: none; transition: all 0.18s;
+    }
+    .search-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .search-wrap .search-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 15px; pointer-events: none;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px; border-radius: 12px; border: none;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.18s ease; font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+    .btn-icon {
+      width: 38px; height: 38px; padding: 0;
+      display: grid; place-items: center; border-radius: 12px;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-secondary); cursor: pointer; font-size: 16px;
+    }
+    .btn-icon:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+    .btn-success {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .btn-success:hover { background: rgba(16, 185, 129, 0.25); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid transparent; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .content {
+      flex: 1; display: grid; grid-template-columns: 360px 1fr;
+      min-height: 0; overflow: hidden;
+    }
+    .note-list {
+      border-right: 1px solid var(--border);
+      overflow-y: auto; background: var(--bg);
+      display: flex; flex-direction: column;
+    }
+    .list-header {
+      padding: 14px 18px 12px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; background: var(--bg); z-index: 5;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-header h2 { font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
+    .sort-select, .lang-select {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-secondary); border-radius: 8px; padding: 6px 10px;
+      font-size: 12.5px; outline: none; cursor: pointer; font-family: inherit;
+    }
+    .sort-select:hover, .lang-select:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .note-item {
+      padding: 16px 18px; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: all 0.15s;
+      position: relative;
+    }
+    .note-item:hover { background: var(--bg-hover); }
+    .note-item.active {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+    }
+    .note-item.pinned::after {
+      content: '📌'; position: absolute; top: 14px; right: 16px; font-size: 12px;
+    }
+    .note-item-title {
+      font-size: 14.5px; font-weight: 600; margin-bottom: 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding-right: 24px;
+    }
+    .note-item-preview {
+      font-size: 13px; color: var(--text-muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; line-height: 1.45;
+    }
+    .note-item-meta {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px;
+      font-size: 11.5px; color: var(--text-muted);
+    }
+    .note-item-cat {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 6px; font-weight: 500;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+    }
+
+    .editor-pane {
+      display: flex; flex-direction: column; min-width: 0; background: var(--bg);
+      position: relative;
+    }
+    .editor-empty {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; color: var(--text-muted); gap: 14px; padding: 40px;
+      text-align: center;
+    }
+    .editor-empty .empty-icon { font-size: 56px; opacity: 0.6; }
+    .editor-empty h3 { font-size: 20px; color: var(--text-secondary); font-weight: 600; }
+    .editor-empty p { font-size: 14.5px; max-width: 320px; line-height: 1.5; }
+
+    .editor-header {
+      padding: 18px 28px 12px; display: flex; flex-direction: column; gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+    .editor-title {
+      width: 100%; background: transparent; border: none; outline: none;
+      font-size: 26px; font-weight: 700; color: var(--text);
+      letter-spacing: -0.02em; font-family: inherit;
+    }
+    .editor-title::placeholder { color: var(--text-muted); }
+    .editor-meta-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    }
+    .editor-meta-row select, .tag-input {
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 7px 12px;
+      font-size: 13px; outline: none; font-family: inherit;
+    }
+    .editor-meta-row select:focus, .tag-input:focus { border-color: var(--primary); }
+    .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tag-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--primary-soft); color: var(--primary);
+      padding: 4px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+    }
+    .tag-chip button {
+      background: none; border: none; color: inherit; cursor: pointer;
+      font-size: 13px; padding: 0 3px; line-height: 1;
+    }
+    .save-status {
+      font-size: 12.5px; color: var(--text-muted); margin-left: auto;
+      display: flex; align-items: center; gap: 6px; font-weight: 500;
+    }
+    .save-status.saving { color: var(--warning); }
+    .save-status.saved { color: var(--success); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 24px;
+      border-bottom: 1px solid var(--border); background: var(--bg-elevated);
+    }
+    .toolbar button {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-secondary); cursor: pointer;
+      font-size: 14px; display: grid; place-items: center; transition: all 0.15s;
+    }
+    .toolbar button:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+
+    .editor-body {
+      flex: 1; padding: 24px 28px; overflow-y: auto;
+      outline: none; font-size: 15px; line-height: 1.7; color: var(--text);
+    }
+    .editor-body:focus { outline: none; }
+
+    .dashboard {
+      flex: 1; padding: 28px; overflow-y: auto;
+    }
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px; margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 22px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .stat-info h4 { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-info .stat-val { font-size: 24px; font-weight: 700; color: var(--text); }
+
+    .section-title {
+      font-size: 16px; font-weight: 700; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px); display: none; place-items: center;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: grid; }
+    .modal {
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); width: 100%; max-width: 420px;
+      padding: 24px; box-shadow: var(--shadow);
+    }
+    .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .modal p { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.open { display: flex; position: fixed; inset: 0; z-index: 50; width: 280px; }
+      .content { grid-template-columns: 1fr; }
+      .editor-pane { display: none; }
+      .editor-pane.show-mobile { display: flex; position: fixed; inset: 0; z-index: 40; }
+    }
+  </style>
+<style>.paf-made-by{position:fixed;right:8px;bottom:8px;width:min(72px,12vw);max-width:12vw;height:auto;object-fit:contain;opacity:.5;background:transparent;padding:0;border:0;box-shadow:none;filter:none;pointer-events:none;z-index:30}</style></head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1 id="brandTitle">QuickNote</h1>
+          <span id="brandSubtitle">Smart Notes & Tasks</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <button class="nav-item active" data-view="dashboard" onclick="setView('dashboard')">
+          <span class="icon">📊</span> <span data-i18n="navDashboard">Tổng quan</span>
+        </button>
+        <button class="nav-item" data-view="all" onclick="setView('all')">
+          <span class="icon">📝</span> <span data-i18n="navAll">Tất cả ghi chú</span>
+        </button>
+        <button class="nav-item" data-view="pinned" onclick="setView('pinned')">
+          <span class="icon">📌</span> <span data-i18n="navPinned">Đã ghim</span>
+        </button>
+        <button class="nav-item" data-view="archived" onclick="setView('archived')">
+          <span class="icon">📦</span> <span data-i18n="navArchived">Kho lưu trữ</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label" data-i18n="navCategories">Danh mục</div>
+        <div id="catNavList"></div>
+        <button class="nav-item" onclick="promptNewCategory()" style="margin-top:6px; color:var(--primary);">
+          <span class="icon">+</span> <span data-i18n="navAddCat">Thêm danh mục</span>
+        </button>
+      </div>
+
+      <div style="margin-top:auto; padding-top:16px; border-top:1px solid var(--border); display:flex; gap:8px;">
+        <button class="btn btn-ghost" onclick="toggleTheme()" style="flex:1; justify-content:center;" id="themeBtn">☀️ Giao diện</button>
+        <button class="btn btn-ghost" onclick="exportData()" title="Export JSON" style="padding:9px 12px;">📥</button>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main">
+      <!-- Top bar -->
+      <header class="topbar">
+        <button class="btn-icon" onclick="toggleSidebar()" style="display:none;" id="menuBtn">☰</button>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Tìm kiếm ghi chú, tiêu đề, nội dung..." oninput="onSearch()" data-i18n-placeholder="searchPlaceholder">
+        </div>
+        <div class="topbar-actions">
+          <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+          <button class="btn btn-primary" onclick="createNote()">
+            <span>+</span> <span data-i18n="btnNewNote">Ghi chú mới</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard View -->
+      <div id="dashboardView" class="dashboard">
+        <div class="stat-grid" id="statCards">
+          <!-- Loaded dynamically -->
+        </div>
+        <div class="section-title">🕒 <span data-i18n="recentNotes">Ghi chú gần đây</span></div>
+        <div id="recentNotesList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px;"></div>
+      </div>
+
+      <!-- Notes Split View -->
+      <div id="notesView" class="content" style="display:none;">
+        <!-- Note list -->
+        <section class="note-list" id="noteList">
+          <div class="list-header">
+            <h2 id="listTitle">Tất cả ghi chú</h2>
+            <select id="sortSelect" class="sort-select" onchange="loadNotes()">
+              <option value="updated" data-i18n="sortUpdated">Mới cập nhật</option>
+              <option value="newest" data-i18n="sortNewest">Mới tạo</option>
+              <option value="oldest" data-i18n="sortOldest">Cũ nhất</option>
+              <option value="alpha" data-i18n="sortAlpha">Tiêu đề (A-Z)</option>
+            </select>
+          </div>
+          <div id="noteItems">
+            <!-- Note items injected -->
+          </div>
+        </section>
+
+        <!-- Editor pane -->
+        <section class="editor-pane" id="editorPane">
+          <div id="editorEmpty" class="editor-empty">
+            <div class="empty-icon">💡</div>
+            <h3 data-i18n="emptyTitle">Chọn hoặc tạo ghi chú mới</h3>
+            <p data-i18n="emptyDesc">Bắt đầu ghi lại ý tưởng, công việc hoặc tài liệu của bạn một cách nhanh chóng và bảo mật.</p>
+            <button class="btn btn-primary" onclick="createNote()" data-i18n="btnNewNote">Ghi chú mới</button>
+          </div>
+
+          <div id="editorActive" style="display:none; flex-direction:column; height:100%;">
+            <div class="editor-header">
+              <input type="text" id="noteTitle" class="editor-title" placeholder="Tiêu đề bài viết..." oninput="scheduleSave()" data-i18n-placeholder="titlePlaceholder">
+              <div class="editor-meta-row">
+                <select id="noteCategory" onchange="scheduleSave()">
+                  <option value="">Không có danh mục</option>
+                </select>
+                <div class="tag-chips" id="tagChips"></div>
+                <input type="text" class="tag-input" placeholder="+ Thêm thẻ (Enter)..." onkeydown="onTagKey(event)" data-i18n-placeholder="tagPlaceholder" style="width:150px;">
+                <div class="save-status" id="saveStatus">Đã lưu</div>
+              </div>
+            </div>
+
+            <!-- Rich Text Toolbar (Streamlined) -->
+            <div class="toolbar" id="toolbar">
+              <button data-cmd="bold" title="Đậm (Ctrl+B)"><b>B</b></button>
+              <button data-cmd="italic" title="Nghiêng (Ctrl+I)"><i>I</i></button>
+              <button data-cmd="underline" title="Gạch chân (Ctrl+U)"><u>U</u></button>
+              <span style="width:1px; background:var(--border); margin:0 4px;"></span>
+              <button data-cmd="formatBlock" data-val="h1" title="Tiêu đề">H1</button>
+              <button data-cmd="insertUnorderedList" title="Danh sách">• List</button>
+              <button onclick="insertChecklist()" title="Checklist">☑ Check</button>
+              <span style="margin-left:auto; display:flex; gap:6px;">
+                <button id="btnPin" onclick="togglePin()" class="btn-ghost" style="width:auto; padding:0 10px; font-size:12.5px;">📌 Ghim</button>
+                <button onclick="confirmDelete()" class="btn-danger" style="width:34px;" title="Xóa bài viết">🗑️</button>
+              </span>
+            </div>
+
+            <!-- Content Editable Body -->
+            <div id="noteContent" class="editor-body" contenteditable="true" oninput="scheduleSave()" placeholder="Viết nội dung ghi chú của bạn ở đây..."></div>
+            <div style="padding:10px 28px; border-top:1px solid var(--border); font-size:11.5px; color:var(--text-muted); display:flex; justify-content:space-between; background:var(--bg-elevated);">
+              <span id="noteTimestamps">Đã tạo...</span>
+              <span>QuickNote Secure Markdown Editor</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3 id="modalTitle">Xác nhận xóa?</h3>
+      <p id="modalMsg">Bài viết này sẽ bị xóa vĩnh viễn và không thể khôi phục.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()" data-i18n="btnCancel">Hủy</button>
+        <button class="btn btn-danger" id="modalConfirm" data-i18n="btnDelete">Xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentView = 'dashboard';
+    let currentCategory = null;
+    let currentNote = null;
+    let notes = [];
+    let categories = [];
+    let tagsOnNote = [];
+    let dirty = false;
+    let saveTimer = null;
+    let currentLang = localStorage.getItem('qn_lang') || 'vi';
+
+    const i18n = {
+      vi: {
+        appTitle: 'QuickNote — Ghi chú thông minh',
+        brandSubtitle: 'Ghi chú & Quản lý việc',
+        navDashboard: 'Tổng quan',
+        navAll: 'Tất cả ghi chú',
+        navPinned: 'Đã ghim',
+        navArchived: 'Kho lưu trữ',
+        navCategories: 'Danh mục',
+        navAddCat: 'Thêm danh mục',
+        themeBtn: '☀️ Giao diện',
+        searchPlaceholder: 'Tìm kiếm ghi chú, tiêu đề, nội dung...',
+        btnNewNote: 'Ghi chú mới',
+        recentNotes: 'Ghi chú gần đây',
+        sortUpdated: 'Mới cập nhật',
+        sortNewest: 'Mới tạo',
+        sortOldest: 'Cũ nhất',
+        sortAlpha: 'Tiêu đề (A-Z)',
+        emptyTitle: 'Chọn hoặc tạo ghi chú mới',
+        emptyDesc: 'Bắt đầu ghi lại ý tưởng, công việc hoặc tài liệu của bạn một cách nhanh chóng và bảo mật.',
+        titlePlaceholder: 'Tiêu đề bài viết...',
+        tagPlaceholder: '+ Thêm thẻ (Enter)...',
+        btnSaveManual: 'Lưu ngay',
+        savedStatus: 'Đã lưu',
+        savingStatus: 'Đang lưu...',
+        unsavedStatus: 'Chưa lưu',
+        btnPin: '📌 Ghim',
+        btnUnpin: '📌 Bỏ ghim',
+        btnArchive: '📦 Lưu trữ',
+        btnRestore: '↩ Khôi phục',
+        deleteTitle: 'Xác nhận xóa?',
+        deleteMsg: 'sẽ bị xóa vĩnh viễn. Không thể hoàn tác.',
+        btnCancel: 'Hủy',
+        btnDelete: 'Xóa',
+        statTotal: 'Tổng số ghi chú',
+        statPinned: 'Đã ghim',
+        statArchived: 'Đã lưu trữ',
+        statCats: 'Danh mục'
+      },
+      en: {
+        appTitle: 'QuickNote — Smart Notes',
+        brandSubtitle: 'Smart Notes & Tasks',
+        navDashboard: 'Dashboard',
+        navAll: 'All Notes',
+        navPinned: 'Pinned',
+        navArchived: 'Archived',
+        navCategories: 'Categories',
+        navAddCat: 'Add Category',
+        themeBtn: '☀️ Theme',
+        searchPlaceholder: 'Search notes, titles, content...',
+        btnNewNote: 'New Note',
+        recentNotes: 'Recent Notes',
+        sortUpdated: 'Recently updated',
+        sortNewest: 'Newest created',
+        sortOldest: 'Oldest',
+        sortAlpha: 'Alphabetical (A-Z)',
+        emptyTitle: 'Select or create a note',
+        emptyDesc: 'Capture ideas, tasks, and documents quickly and securely.',
+        titlePlaceholder: 'Note title...',
+        tagPlaceholder: '+ Add tag (Enter)...',
+        btnSaveManual: 'Save now',
+        savedStatus: 'Saved',
+        savingStatus: 'Saving...',
+        unsavedStatus: 'Unsaved changes',
+        btnPin: '📌 Pin',
+        btnUnpin: '📌 Unpin',
+        btnArchive: '📦 Archive',
+        btnRestore: '↩ Restore',
+        deleteTitle: 'Delete note?',
+        deleteMsg: 'will be permanently deleted. This cannot be undone.',
+        btnCancel: 'Cancel',
+        btnDelete: 'Delete',
+        statTotal: 'Total Notes',
+        statPinned: 'Pinned',
+        statArchived: 'Archived',
+        statCats: 'Categories'
+      }
+    };
+
+    function t(key) {
+      return (i18n[currentLang] && i18n[currentLang][key]) || i18n['vi'][key] || key;
+    }
+
+    function updateTexts() {
+      document.getElementById('appTitle').textContent = t('appTitle');
+      document.getElementById('brandSubtitle').textContent = t('brandSubtitle');
+      document.getElementById('themeBtn').textContent = t('themeBtn');
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      document.getElementById('noteTitle').placeholder = t('titlePlaceholder');
+      
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (i18n[currentLang][k]) el.textContent = i18n[currentLang][k];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.dataset.i18nPlaceholder;
+        if (i18n[currentLang][k]) el.placeholder = i18n[currentLang][k];
+      });
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('qn_lang', lang);
+      updateTexts();
+      renderCatNav();
+      loadStats();
+      if (currentView === 'dashboard') loadStats();
+      else loadNotes();
+      if (currentNote) renderEditor();
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Request failed' }));
+        throw new Error(err.error || 'API error');
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function loadCategories() {
+      categories = await api('/api/categories');
+      renderCatNav();
+      renderCategorySelect();
+    }
+
+    async function loadStats() {
+      try {
+        const data = await api('/api/stats');
+        const cards = [
+          { icon: '📝', label: t('statTotal'), val: data.total },
+          { icon: '📌', label: t('statPinned'), val: data.pinned },
+          { icon: '📦', label: t('statArchived'), val: data.archived },
+          { icon: '🏷️', label: t('statCats'), val: data.categories.length }
+        ];
+        document.getElementById('statCards').innerHTML = cards.map(c => `
+          <div class="stat-card">
+            <div class="stat-icon">${c.icon}</div>
+            <div class="stat-info">
+              <h4>${c.label}</h4>
+              <div class="stat-val">${c.val}</div>
+            </div>
+          </div>
+        `).join('');
+
+        const recentEl = document.getElementById('recentNotesList');
+        if (!data.recent.length) {
+          recentEl.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">Chưa có ghi chú nào gần đây.</p>`;
+        } else {
+          recentEl.innerHTML = data.recent.map(n => `
+            <div class="note-item" onclick="openNote('${n.id}')" style="border:1px solid var(--border); border-radius:12px; background:var(--bg-elevated);">
+              <div class="note-item-title">${esc(n.title || 'Không có tiêu đề')}</div>
+              <div class="note-item-preview">${esc(stripHtml(n.content)) || 'Trống'}</div>
+              <div class="note-item-meta">
+                <span>${formatDate(n.updatedAt)}</span>
+                ${n.categoryName ? `<span class="note-item-cat"><span class="cat-dot" style="background:${n.categoryColor||'#6366f1'}"></span>${esc(n.categoryName)}</span>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        console.error('Load stats failed', e);
+      }
+    }
+
+    async function loadNotes() {
+      const search = document.getElementById('searchInput').value;
+      const sort = document.getElementById('sortSelect').value;
+      const archived = currentView === 'archived' ? '1' : '0';
+      const pinnedParam = currentView === 'pinned' ? '&pinned=1' : '';
+      let url = `/api/notes?search=${encodeURIComponent(search)}&sort=${sort}&archived=${archived}`;
+      if (currentCategory) url += `&category=${currentCategory}`;
+      if (currentView === 'pinned') url += `&pinned=1`;
+
+      notes = await api(url);
+      if (currentView === 'pinned') {
+        notes = notes.filter(n => n.pinned);
+      }
+      renderNoteList();
+    }
+
+    function renderCatNav() {
+      const list = document.getElementById('catNavList');
+      list.innerHTML = categories.map(c => `
+        <button class="nav-item ${currentCategory === c.id ? 'active' : ''}"
+                onclick="setCategory('${c.id}')">
+          <span class="cat-dot" style="background:${c.color}"></span>
+          ${esc(c.name)}
+          <span class="badge">${c.noteCount}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderCategorySelect() {
+      const sel = document.getElementById('noteCategory');
+      const val = sel.value;
+      sel.innerHTML = `<option value="">${currentLang === 'en' ? 'No category' : 'Không có danh mục'}</option>` +
+        categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+      if (val) sel.value = val;
+    }
+
+    function renderNoteList() {
+      const container = document.getElementById('noteItems');
+      if (!notes.length) {
+        container.innerHTML = `
+          <div style="padding:40px 20px;text-align:center;color:var(--text-muted)">
+            <div style="font-size:32px;margin-bottom:10px;opacity:0.5">📭</div>
+            <p style="font-size:14px">${currentLang === 'en' ? 'No notes found' : 'Không tìm thấy ghi chú'}</p>
+          </div>`;
+        return;
+      }
+      container.innerHTML = notes.map(n => {
+        const preview = stripHtml(n.content).slice(0, 120);
+        const active = currentNote && currentNote.id === n.id ? 'active' : '';
+        return `
+          <div class="note-item ${active} ${n.pinned ? 'pinned' : ''}" onclick="openNote('${n.id}')">
+            <div class="note-item-title">${esc(n.title || (currentLang === 'en' ? 'Untitled' : 'Không có tiêu đề'))}</div>
+            <div class="note-item-preview">${esc(preview) || (currentLang === 'en' ? 'Empty note' : 'Ghi chú trống')}</div>
+            <div class="note-item-meta">
+              <span>${formatDate(n.updatedAt)}</span>
+              ${n.categoryName ? `<span class="note-item-cat"><span class="cat-dot" style="background:${n.categoryColor||'#6366f1'}"></span>${esc(n.categoryName)}</span>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderEditor() {
+      if (!currentNote) {
+        document.getElementById('editorEmpty').style.display = 'flex';
+        document.getElementById('editorActive').style.display = 'none';
+        return;
+      }
+      document.getElementById('editorEmpty').style.display = 'none';
+      document.getElementById('editorActive').style.display = 'flex';
+
+      document.getElementById('noteTitle').value = currentNote.title || '';
+      document.getElementById('noteContent').innerHTML = currentNote.content || '';
+      document.getElementById('noteCategory').value = currentNote.categoryId || '';
+      tagsOnNote = (currentNote.tags || []).map(t => t.name);
+      renderTags();
+
+      document.getElementById('btnPin').textContent = currentNote.pinned ? t('btnUnpin') : t('btnPin');
+      document.getElementById('btnArchive').textContent = currentNote.archived ? t('btnRestore') : t('btnArchive');
+      document.getElementById('noteTimestamps').textContent =
+        `${currentLang === 'en' ? 'Created' : 'Đã tạo'} ${formatDate(currentNote.createdAt)} · ${currentLang === 'en' ? 'Updated' : 'Cập nhật'} ${formatDate(currentNote.updatedAt)}`;
+      document.getElementById('saveStatus').textContent = t('savedStatus');
+      document.getElementById('saveStatus').className = 'save-status saved';
+      dirty = false;
+    }
+
+    function renderTags() {
+      document.getElementById('tagChips').innerHTML = tagsOnNote.map((t, i) => `
+        <span class="tag-chip">${esc(t)}
+          <button onclick="removeTag(${i})" title="Remove">×</button>
+        </span>
+      `).join('');
+    }
+
+    function setView(view) {
+      currentView = view;
+      if (view !== 'all' && view !== 'pinned' && view !== 'archived') {
+        currentCategory = view;
+      } else {
+        currentCategory = null;
+      }
+      document.querySelectorAll('.nav-item[data-view]').forEach(el => {
+        el.classList.toggle('active', el.dataset.view === view);
+      });
+      renderCatNav();
+
+      if (view === 'dashboard') {
+        document.getElementById('dashboardView').style.display = 'block';
+        document.getElementById('notesView').style.display = 'none';
+        loadStats();
+      } else {
+        document.getElementById('dashboardView').style.display = 'none';
+        document.getElementById('notesView').style.display = 'grid';
+        const titles = {
+          all: currentLang === 'en' ? 'All Notes' : 'Tất cả ghi chú',
+          pinned: currentLang === 'en' ? 'Pinned Notes' : 'Ghi chú đã ghim',
+          archived: currentLang === 'en' ? 'Archived Notes' : 'Kho lưu trữ'
+        };
+        document.getElementById('listTitle').textContent = titles[view] || 'Notes';
+        loadNotes();
+      }
+      if (window.innerWidth <= 900) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+    }
+
+    function setCategory(id) {
+      currentCategory = id;
+      currentView = id;
+      document.querySelectorAll('.nav-item[data-view]').forEach(el => el.classList.remove('active'));
+      document.getElementById('dashboardView').style.display = 'none';
+      document.getElementById('notesView').style.display = 'grid';
+      const cat = categories.find(c => c.id === id);
+      document.getElementById('listTitle').textContent = cat ? cat.name : 'Category';
+      renderCatNav();
+      loadNotes();
+    }
+
+    async function createNote() {
+      try {
+        const note = await api('/api/notes', {
+          method: 'POST',
+          body: JSON.stringify({ title: '', content: '', tags: [] })
+        });
+        currentView = 'all';
+        currentCategory = null;
+        setView('all');
+        await loadNotes();
+        openNote(note.id);
+        document.getElementById('noteTitle').focus();
+      } catch (e) {
+        alert('Failed to create note: ' + e.message);
+      }
+    }
+
+    async function openNote(id) {
+      try {
+        if (dirty && currentNote) {
+          await saveNote(true);
+        }
+        currentNote = await api(`/api/notes/${id}`);
+        renderEditor();
+        renderNoteList();
+        if (window.innerWidth <= 900) {
+          document.getElementById('editorPane').classList.add('show-mobile');
+        }
+      } catch (e) {
+        alert('Failed to open note');
+      }
+    }
+
+    function scheduleSave() {
+      dirty = true;
+      document.getElementById('saveStatus').textContent = t('unsavedStatus');
+      document.getElementById('saveStatus').className = 'save-status saving';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveNote(true), 800);
+    }
+
+    async function manualSaveNow() {
+      await saveNote(false);
+    }
+
+    async function saveNote(silent) {
+      if (!currentNote) return;
+      clearTimeout(saveTimer);
+      const title = document.getElementById('noteTitle').value;
+      const content = document.getElementById('noteContent').innerHTML;
+      const categoryId = document.getElementById('noteCategory').value || null;
+
+      try {
+        document.getElementById('saveStatus').textContent = t('savingStatus');
+        document.getElementById('saveStatus').className = 'save-status saving';
+        const updated = await api(`/api/notes/${currentNote.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ title, content, categoryId, tags: tagsOnNote })
+        });
+        currentNote = updated;
+        dirty = false;
+        document.getElementById('saveStatus').textContent = t('savedStatus');
+        document.getElementById('saveStatus').className = 'save-status saved';
+        document.getElementById('noteTimestamps').textContent =
+          `${currentLang === 'en' ? 'Created' : 'Đã tạo'} ${formatDate(updated.createdAt)} · ${currentLang === 'en' ? 'Updated' : 'Cập nhật'} ${formatDate(updated.updatedAt)}`;
+        
+        const idx = notes.findIndex(n => n.id === updated.id);
+        if (idx >= 0) notes[idx] = updated;
+        else notes.unshift(updated);
+        renderNoteList();
+        loadStats();
+      } catch (e) {
+        document.getElementById('saveStatus').textContent = 'Lỗi lưu';
+        console.error(e);
+      }
+    }
+
+    async function togglePin() {
+      if (!currentNote) return;
+      const updated = await api(`/api/notes/${currentNote.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ pinned: !currentNote.pinned })
+      });
+      currentNote = updated;
+      renderEditor();
+      loadNotes();
+      loadStats();
+    }
+
+    async function toggleArchive() {
+      if (!currentNote) return;
+      const updated = await api(`/api/notes/${currentNote.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ archived: !currentNote.archived })
+      });
+      currentNote = null;
+      renderEditor();
+      loadNotes();
+      loadStats();
+    }
+
+    function confirmDelete() {
+      if (!currentNote) return;
+      document.getElementById('modalTitle').textContent = t('deleteTitle');
+      document.getElementById('modalMsg').textContent = `"${currentNote.title || 'Untitled'}" ${t('deleteMsg')}`;
+      document.getElementById('modalConfirm').onclick = doDelete;
+      document.getElementById('modal').classList.add('open');
+    }
+    async function doDelete() {
+      closeModal();
+      if (!currentNote) return;
+      await api(`/api/notes/${currentNote.id}`, { method: 'DELETE' });
+      currentNote = null;
+      renderEditor();
+      loadNotes();
+      loadStats();
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function onTagKey(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const val = e.target.value.trim().replace(/,/g, '');
+        if (val && !tagsOnNote.includes(val)) {
+          tagsOnNote.push(val);
+          renderTags();
+          scheduleSave();
+        }
+        e.target.value = '';
+      }
+    }
+    function removeTag(i) {
+      tagsOnNote.splice(i, 1);
+      renderTags();
+      scheduleSave();
+    }
+
+    async function promptNewCategory() {
+      const name = prompt(currentLang === 'en' ? 'Category name:' : 'Tên danh mục mới:');
+      if (!name || !name.trim()) return;
+      const colors = ['#6366f1','#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444','#ec4899','#06b6d4'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      try {
+        await api('/api/categories', {
+          method: 'POST',
+          body: JSON.stringify({ name: name.trim(), color })
+        });
+        await loadCategories();
+        loadStats();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    document.getElementById('toolbar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cmd]');
+      if (!btn) return;
+      e.preventDefault();
+      const cmd = btn.dataset.cmd;
+      const val = btn.dataset.val || null;
+      document.execCommand(cmd, false, val);
+      document.getElementById('noteContent').focus();
+      scheduleSave();
+    });
+
+    function insertChecklist() {
+      document.execCommand('insertHTML', false, '<div><input type="checkbox"> New task item</div>');
+      scheduleSave();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        saveNote(false);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+        e.preventDefault();
+        createNote();
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    let searchTimer;
+    function onSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        if (currentView === 'dashboard') setView('all');
+        else loadNotes();
+      }, 200);
+    }
+
+    function exportData() {
+      window.open('/api/export', '_blank');
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+    function stripHtml(html) {
+      const d = document.createElement('div');
+      d.innerHTML = html || '';
+      return d.textContent || '';
+    }
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleDateString(currentLang === 'en' ? 'en-US' : 'vi-VN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function init() {
+      initTheme();
+      document.getElementById('langSelect').value = currentLang;
+      updateTexts();
+      try {
+        await loadCategories();
+        setView('dashboard');
+      } catch (e) {
+        console.error('Init failed', e);
+      }
+    }
+    init();
+  </script>
+<img class="paf-made-by" src="/made-by.png" alt="Made with App Builder — Pi SoloHost"></body>
+</html>
